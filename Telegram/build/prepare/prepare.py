@@ -1048,6 +1048,9 @@ depends:patches/libvpx/*.patch
     git checkout v1.14.1
 win:
     for /r %%i in (..\\patches\\libvpx\\*) do git apply %%i
+depends:@LIBVPX_WINDOWS_PATCH@
+    git apply --check "@LIBVPX_WINDOWS_PATCH@"
+    git apply "@LIBVPX_WINDOWS_PATCH@"
 
     SET PATH=%THIRDPARTY_DIR%\\msys64\\usr\\bin;%PATH%
     SET CHERE_INVOKING=enabled_from_arguments
@@ -1101,7 +1104,7 @@ mac:
     lipo -create out.arm64/libvpx.a out.x86_64/libvpx.a -output libvpx.a
 
     make install
-""")
+""".replace('@LIBVPX_WINDOWS_PATCH@', scriptPath + '/libvpx-win-rdata.patch'))
 
 stage('liblcms2', """
     git clone -b lcms2.16 https://github.com/mm2/Little-CMS.git liblcms2
