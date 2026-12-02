@@ -384,7 +384,7 @@ MainMenu::MainMenu(
 	parentResized();
 
 	_telegram->setMarkedText(tr::link(
-		u"Testgram Desktop"_q,
+		u"AstraGram Desktop"_q,
 		u"https://testgramdesktop.xie.su"_q));
 	_telegram->setLinksTrusted();
 	_version->setMarkedText(

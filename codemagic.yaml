@@ -1,0 +1,22 @@
+workflows:
+  astragram-windows:
+    name: AstraGram Windows x64
+    instance_type: windows_x2
+    max_build_duration: 120
+    environment:
+      groups:
+        - astragram
+    cache:
+      cache_paths:
+        - $CM_BUILD_DIR/../Libraries
+        - $CM_BUILD_DIR/../ThirdParty
+    scripts:
+      - name: Prepare Windows toolchain
+        script: powershell -NoProfile -ExecutionPolicy Bypass -File ci/windows.ps1 -Stage setup
+      - name: Prepare libraries
+        script: powershell -NoProfile -ExecutionPolicy Bypass -File ci/windows.ps1 -Stage libraries
+      - name: Build AstraGram
+        script: powershell -NoProfile -ExecutionPolicy Bypass -File ci/windows.ps1 -Stage build
+    artifacts:
+      - artifacts/*.zip
+      - out/CMakeFiles/CMakeConfigureLog.yaml

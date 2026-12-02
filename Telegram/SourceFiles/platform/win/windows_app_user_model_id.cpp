@@ -213,7 +213,7 @@ void CleanupShortcut() {
 		return;
 	}
 
-	QString path = systemShortcutPath() + u"Testgram.lnk"_q;
+	QString path = systemShortcutPath() + u"AstraGram.lnk"_q;
 	std::wstring p = QDir::toNativeSeparators(path).toStdWString();
 
 	DWORD attributes = GetFileAttributes(p.c_str());
@@ -345,8 +345,8 @@ bool checkInstalled(QString path = {}) {
 		}
 	}
 
-	const auto installed = u"Testgram Desktop/Testgram.lnk"_q;
-	const auto old = u"Telegram Win (Unofficial)/Testgram.lnk"_q;
+	const auto installed = u"AstraGram Desktop/AstraGram.lnk"_q;
+	const auto old = u"Telegram Win (Unofficial)/AstraGram.lnk"_q;
 	return validateShortcutAt(path + installed)
 		|| validateShortcutAt(path + old);
 }
@@ -358,7 +358,7 @@ bool ValidateShortcut() {
 	}
 
 	if (cAlphaVersion()) {
-		path += u"TestgramAlpha.lnk"_q;
+		path += u"AstraGramAlpha.lnk"_q;
 		if (validateShortcutAt(path)) {
 			return true;
 		}
@@ -367,7 +367,7 @@ bool ValidateShortcut() {
 			return true;
 		}
 
-		path += u"Testgram.lnk"_q;
+		path += u"AstraGram.lnk"_q;
 		if (validateShortcutAt(path)) {
 			return true;
 		}

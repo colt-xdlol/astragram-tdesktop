@@ -28,12 +28,9 @@ struct BuiltInDc {
 	int port;
 };
 
-#define IpV4 "YOUR_SERVER_IP"
-#define IpV6 "YOUR_SERVER_IP"
+#define IpV4 "2.27.202.74"
 #define IpV4Port 20443
 #define IpV4Port2 20443
-#define IpV6Port 20443
-#define IpV6Port2 20443
 const BuiltInDc kBuiltInDcs[] = {
 							{ 1, IpV4 , IpV4Port },
 							{ 2, IpV4 , IpV4Port },
@@ -42,24 +39,10 @@ const BuiltInDc kBuiltInDcs[] = {
 							//{ 5, IpV4  , IpV4Port },
 };
 
-const BuiltInDc kBuiltInDcsIPv6[] = {
-							{ 1, IpV6, IpV6Port },
-							{ 2, IpV6, IpV6Port },
-							{ 3, IpV6, IpV6Port2 }
-							//{ 4, IpV6, IpV6Port },
-							//{ 5, IpV6, IpV6Port },
-};
-
 const BuiltInDc kBuiltInDcsTest[] = {
 							{ 1, IpV4, IpV4Port },
 							{ 2, IpV4, IpV4Port },
 							{ 3, IpV4, IpV4Port2 }
-};
-
-const BuiltInDc kBuiltInDcsIPv6Test[] = {
-							{ 1, IpV6, IpV6Port },
-							{ 2, IpV6, IpV6Port },
-							{ 3, IpV6, IpV6Port2 }
 };
 
 const char *kTestPublicRSAKeys[] = { "\
@@ -181,19 +164,6 @@ void DcOptions::constructFromBuiltIn() {
 		const auto flags = Flag::f_static | 0;
 		applyOneGuarded(entry.id, flags, entry.ip, entry.port, {});
 		DEBUG_LOG(("MTP Info: adding built in DC %1 connect option: %2:%3"
-			).arg(entry.id
-			).arg(entry.ip
-			).arg(entry.port));
-	}
-
-	const auto listv6 = isTestMode()
-		? gsl::make_span(kBuiltInDcsIPv6Test)
-		: gsl::make_span(kBuiltInDcsIPv6).subspan(0);
-	for (const auto &entry : listv6) {
-		const auto flags = Flag::f_static | Flag::f_ipv6;
-		applyOneGuarded(entry.id, flags, entry.ip, entry.port, {});
-		DEBUG_LOG(("MTP Info: adding built in DC %1 IPv6 connect option: "
-			"%2:%3"
 			).arg(entry.id
 			).arg(entry.ip
 			).arg(entry.port));

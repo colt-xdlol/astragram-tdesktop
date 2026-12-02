@@ -63,7 +63,7 @@ rpl::producer<TextWithEntities> Text3() {
 } // namespace
 
 void AboutBox(not_null<Ui::GenericBox*> box) {
-	box->setTitle(u"Testgram Desktop"_q);
+	box->setTitle(u"AstraGram Desktop"_q);
 
 	auto layout = box->verticalLayout();
 

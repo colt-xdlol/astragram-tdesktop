@@ -847,7 +847,7 @@ void MainWindow::updateTitle() {
 		: Dialogs::Key();
 	const auto thread = key ? key.thread() : nullptr;
 	if (!thread) {
-		setTitle((user.isEmpty() ? u"Testgram"_q : user) + added);
+		setTitle((user.isEmpty() ? u"AstraGram"_q : user) + added);
 		return;
 	}
 	const auto history = thread->owningHistory();

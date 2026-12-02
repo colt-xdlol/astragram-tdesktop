@@ -856,7 +856,7 @@ void RoundVideoRecorder::Private::initCircularTextImage() {
 	constexpr auto kCircularTextStartAngle = 125;
 	constexpr auto kCircularTextEndAngle = 145;
 	_circularTextImage = CircularTextImage(
-		u"Testgram"_q.toUpper(),
+		u"AstraGram"_q.toUpper(),
 		kSide,
 		kSide,
 		kCircularTextRadius,
