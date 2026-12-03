@@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lottie/lottie_single_player.h"
 #include "main/main_app_config.h"
 #include "main/main_session.h"
+#include "mtproto/mtproto_response.h"
 #include "menu/gift_resale_filter.h"
 #include "payments/payments_form.h"
 #include "payments/payments_checkout_process.h"
@@ -1367,7 +1368,43 @@ void UpgradeGift(
 		const auto gift = updates
 			? FindUniqueGift(session, *updates)
 			: nullptr;
-		done(true, gift);
+		if (gift || !owner) {
+			done(true, gift);
+			return;
+		}
+		session->api().request(MTPpayments_GetSavedStarGift(
+			MTP_vector<MTPInputSavedStarGift>(
+				1,
+				Api::InputSavedStarGiftId(savedId))
+		)).done([=](const MTPpayments_SavedStarGifts &result) {
+			const auto &data = result.data();
+			session->data().processUsers(data.vusers());
+			session->data().processChats(data.vchats());
+			for (const auto &gift : data.vgifts().v) {
+				const auto parsed = Api::FromTL(owner, gift);
+				if (!parsed
+					|| !parsed->info.unique
+					|| parsed->manageId != savedId) {
+					continue;
+				}
+				done(true, std::make_shared<Data::GiftUpgradeResult>(
+					Data::GiftUpgradeResult{
+						.info = parsed->info,
+						.manageId = parsed->manageId,
+						.date = parsed->date,
+						.starsForDetailsRemove = int(
+							parsed->starsForDetailsRemove),
+						.saved = !parsed->hidden,
+					}));
+				return;
+			}
+			done(true, nullptr);
+		}).fail([=](const MTP::Error &error) {
+			if (const auto strong = weak.get()) {
+				MTP::ShowErrorFallback(strong->uiShow(), error);
+			}
+			done(true, nullptr);
+		}).send();
 	};
 	if (stars <= 0) {
 		using Flag = MTPpayments_UpgradeStarGift::Flag;
