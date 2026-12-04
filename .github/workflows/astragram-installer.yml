@@ -1,0 +1,63 @@
+name: AstraGram Windows installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: 'Successful Windows build run ID; empty selects the latest successful build'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Select a successful Windows build
+        id: source
+        uses: actions/github-script@v8
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const workflow = (await github.rest.actions.getWorkflow({owner, repo, workflow_id: 'astragram-windows.yml'})).data;
+            const requested = process.env.SOURCE_RUN_ID.trim();
+            if (requested && !/^[1-9][0-9]*$/.test(requested)) throw new Error('Invalid source run ID');
+            const run = requested
+              ? (await github.rest.actions.getWorkflowRun({owner, repo, run_id: Number(requested)})).data
+              : (await github.rest.actions.listWorkflowRuns({owner, repo, workflow_id: workflow.id, branch: context.ref.replace('refs/heads/', ''), status: 'success', per_page: 1})).data.workflow_runs[0];
+            if (!run || run.workflow_id !== workflow.id || run.conclusion !== 'success') throw new Error('A successful Windows build is required');
+            const artifacts = (await github.rest.actions.listWorkflowRunArtifacts({owner, repo, run_id: run.id})).data.artifacts.filter(a => !a.expired && a.name.startsWith('AstraGram-Windows'));
+            if (artifacts.length !== 1) throw new Error('Expected exactly one Windows artifact');
+            core.setOutput('run_id', String(run.id));
+            core.setOutput('artifact_name', artifacts[0].name);
+            core.setOutput('commit', run.head_sha);
+            await core.summary.addHeading('Installer source').addLink(`Windows build ${run.id}`, run.html_url).addRaw(`\n\nClient commit: ${run.head_sha}\n`).write();
+      - uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.source.outputs.run_id }}
+          name: ${{ steps.source.outputs.artifact_name }}
+          path: payload
+      - name: Build and verify the installer
+        shell: pwsh
+        run: ./Telegram/build/build-astragram-installer.ps1 -PayloadDir payload -OutputDir installer -VerifyInstall
+      - name: Record build source
+        shell: pwsh
+        env:
+          SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+          SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
+        run: |
+          @{ client_commit = $env:SOURCE_COMMIT; client_run_id = $env:SOURCE_RUN_ID; installer_commit = $env:GITHUB_SHA } | ConvertTo-Json | Set-Content installer/build-info.json -Encoding utf8
+      - uses: actions/upload-artifact@v7
+        with:
+          name: AstraGram-Windows-Installer
+          path: installer/
+          if-no-files-found: error

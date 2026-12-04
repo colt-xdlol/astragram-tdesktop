@@ -237,6 +237,14 @@ jobs:
           copy %OUT%\Telegram.exe artifact\AstraGram.exe
           mkdir artifact\TelegramForcePortable
           echo Keep this folder next to AstraGram.exe.>artifact\TelegramForcePortable\README.txt
+      - name: Build AstraGram installer.
+        if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')
+        shell: pwsh
+        run: |
+          & "$env:TBUILD\$env:REPO_NAME\Telegram\build\build-astragram-installer.ps1" -PayloadDir artifact -OutputDir installer
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item installer\* artifact\
+
       - uses: actions/upload-artifact@v7
         name: Upload artifact.
         if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')
