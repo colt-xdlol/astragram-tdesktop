@@ -217,12 +217,21 @@ PeerData *PeerFromInputMTP(
 		not_null<Session*> owner,
 		const MTPInputPeer &input) {
 	return input.match([&](const MTPDinputPeerUser &data) {
+		if (!data.vuser_id().v) {
+			return (PeerData*)nullptr;
+		}
 		const auto user = owner->user(data.vuser_id().v);
 		user->setAccessHash(data.vaccess_hash().v);
 		return (PeerData*)user;
 	}, [&](const MTPDinputPeerChat &data) {
+		if (!data.vchat_id().v) {
+			return (PeerData*)nullptr;
+		}
 		return (PeerData*)owner->chat(data.vchat_id().v);
 	}, [&](const MTPDinputPeerChannel &data) {
+		if (!data.vchannel_id().v) {
+			return (PeerData*)nullptr;
+		}
 		const auto channel = owner->channel(data.vchannel_id().v);
 		channel->setAccessHash(data.vaccess_hash().v);
 		return (PeerData*)channel;

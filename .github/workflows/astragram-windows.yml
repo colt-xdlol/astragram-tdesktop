@@ -74,6 +74,9 @@ jobs:
           nuget sources Disable -Name "Microsoft Visual Studio Offline Packages"
           nuget sources Add -Source https://api.nuget.org/v3/index.json & exit 0
 
+      - name: Check invalid input peer regression.
+        run: python "%TBUILD%\%REPO_NAME%\Telegram\build\tests\check_input_peer.py"
+
       - name: ThirdParty cache.
         id: cache-third-party
         uses: actions/cache/restore@v5

@@ -129,21 +129,7 @@ ChatFilter ChatFilter::FromTL(
 	}, [&](const MTPDdialogFilterChatlist &data) {
 		auto &&to_histories = ranges::views::transform([&](
 				const MTPInputPeer &data) {
-			const auto peer = data.match([&](const MTPDinputPeerUser &data) {
-				const auto user = owner->user(data.vuser_id().v);
-				user->setAccessHash(data.vaccess_hash().v);
-				return (PeerData*)user;
-			}, [&](const MTPDinputPeerChat &data) {
-				return (PeerData*)owner->chat(data.vchat_id().v);
-			}, [&](const MTPDinputPeerChannel &data) {
-				const auto channel = owner->channel(data.vchannel_id().v);
-				channel->setAccessHash(data.vaccess_hash().v);
-				return (PeerData*)channel;
-			}, [&](const MTPDinputPeerSelf &data) {
-				return (PeerData*)owner->session().user();
-			}, [&](const auto &data) {
-				return (PeerData*)nullptr;
-			});
+			const auto peer = Data::PeerFromInputMTP(owner, data);
 			return peer ? owner->history(peer).get() : nullptr;
 		}) | ranges::views::filter([](History *history) {
 			return history != nullptr;

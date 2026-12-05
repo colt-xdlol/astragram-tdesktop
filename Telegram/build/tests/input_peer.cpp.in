@@ -1,0 +1,63 @@
+#include <cassert>
+#include <cstdint>
+#include <variant>
+
+template <typename T> using not_null = T;
+struct Number { std::int64_t v = 0; };
+struct MTPDinputPeerUser {
+	Number id, hash;
+	Number vuser_id() const { return id; }
+	Number vaccess_hash() const { return hash; }
+};
+struct MTPDinputPeerChat {
+	Number id;
+	Number vchat_id() const { return id; }
+};
+struct MTPDinputPeerChannel {
+	Number id, hash;
+	Number vchannel_id() const { return id; }
+	Number vaccess_hash() const { return hash; }
+};
+struct MTPDinputPeerSelf {};
+struct MTPDinputPeerEmpty {};
+template <typename... F> struct Overloaded : F... { using F::operator()...; };
+struct MTPInputPeer {
+	std::variant<MTPDinputPeerUser, MTPDinputPeerChat, MTPDinputPeerChannel,
+		MTPDinputPeerSelf, MTPDinputPeerEmpty> value;
+	template <typename... F> auto match(F... callbacks) const {
+		return std::visit(Overloaded<F...>{ callbacks... }, value);
+	}
+};
+struct PeerData {
+	std::int64_t id = 0;
+	std::int64_t hash = 0;
+	void setAccessHash(std::int64_t value) { hash = value; }
+};
+struct Session {
+	PeerData result, self{ 42, 0 };
+	int lookups = 0;
+	PeerData *user(std::int64_t id) { ++lookups; result.id = id; return &result; }
+	PeerData *chat(std::int64_t id) { return user(id); }
+	PeerData *channel(std::int64_t id) { return user(id); }
+	Session &session() { return *this; }
+	PeerData *user() { return &self; }
+};
+
+@FUNCTION@
+
+int main() {
+	Session owner;
+	assert(PeerFromInputMTP(&owner, { MTPDinputPeerUser{ {0}, {123} } }) == nullptr);
+	assert(PeerFromInputMTP(&owner, { MTPDinputPeerChat{ {0} } }) == nullptr);
+	assert(PeerFromInputMTP(&owner, { MTPDinputPeerChannel{ {0}, {123} } }) == nullptr);
+	assert(PeerFromInputMTP(&owner, { MTPDinputPeerEmpty{} }) == nullptr);
+	assert(owner.lookups == 0);
+	const auto user = PeerFromInputMTP(&owner, { MTPDinputPeerUser{ {10}, {100} } });
+	assert(user && user->id == 10 && user->hash == 100);
+	const auto chat = PeerFromInputMTP(&owner, { MTPDinputPeerChat{ {20} } });
+	assert(chat && chat->id == 20);
+	const auto channel = PeerFromInputMTP(&owner, { MTPDinputPeerChannel{ {30}, {300} } });
+	assert(channel && channel->id == 30 && channel->hash == 300);
+	assert(owner.lookups == 3);
+	assert(PeerFromInputMTP(&owner, { MTPDinputPeerSelf{} }) == &owner.self);
+}
