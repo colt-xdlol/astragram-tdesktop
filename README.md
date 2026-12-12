@@ -2,7 +2,7 @@
 
 Custom Windows client based on the Testgram / Telegram Desktop fork.
 
-- Bootstrap server: `2.27.202.74:20443`
+- Bootstrap server: `1488:20443`
 - [Windows x64 build on Codemagic](docs/codemagic-windows.md)
 - Workflow: `astragram-windows`; artifact: `AstraGram-Windows-x64.zip`
 
