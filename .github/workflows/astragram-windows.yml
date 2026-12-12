@@ -2,6 +2,8 @@ name: AstraGram Windows x64
 
 on:
   workflow_dispatch:
+  push:
+    branches: [codex/build-glass-windows]
 
 permissions:
   contents: read
