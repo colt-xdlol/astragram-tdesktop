@@ -21,8 +21,8 @@ void SlideAnimation::paintContents(QPainter &p) const {
 		const auto dt = slideLeft
 			? (1. - progress)
 			: progress;
-		const auto easeOut = anim::easeOutCirc(1., dt);
-		const auto easeIn = anim::easeInCirc(1., dt);
+		const auto easeOut = dt * (2. - dt);
+		const auto easeIn = dt * dt;
 		const auto arrivingAlpha = easeIn;
 		const auto departingAlpha = 1. - easeOut;
 		const auto leftWidthFull = _cacheUnder.width() / retina;
@@ -39,13 +39,9 @@ void SlideAnimation::paintContents(QPainter &p) const {
 		const auto leftWidth = (leftWidthFull + leftCoord);
 		const auto rightWidth = rightWidthFull - rightCoord;
 
-		if (!_mask.isNull()) {
-			auto frame = QImage(
-				_mask.size(),
-				QImage::Format_ARGB32_Premultiplied);
-			frame.setDevicePixelRatio(_mask.devicePixelRatio());
-			frame.fill(Qt::transparent);
-			QPainter q(&frame);
+		if (!_maskedFrame.isNull()) {
+			_maskedFrame.fill(Qt::transparent);
+			QPainter q(&_maskedFrame);
 
 			if (leftWidth > 0) {
 				q.setOpacity(leftAlpha);
@@ -54,9 +50,9 @@ void SlideAnimation::paintContents(QPainter &p) const {
 					0,
 					_cacheUnder,
 					_cacheUnder.width()
-						- leftWidth * style::DevicePixelRatio(),
+						- leftWidth * retina,
 					0,
-					leftWidth * style::DevicePixelRatio(),
+					leftWidth * retina,
 					_topSkip * retina);
 			}
 
@@ -68,7 +64,7 @@ void SlideAnimation::paintContents(QPainter &p) const {
 					_cacheOver,
 					0,
 					0,
-					rightWidth * style::DevicePixelRatio(),
+					rightWidth * retina,
 					_topSkip * retina);
 			}
 
@@ -76,7 +72,8 @@ void SlideAnimation::paintContents(QPainter &p) const {
 			q.setCompositionMode(QPainter::CompositionMode_DestinationIn);
 			q.drawPixmap(0, 0, _mask);
 
-			p.drawImage(0, 0, frame);
+			q.end();
+			p.drawImage(0, 0, _maskedFrame);
 		}
 
 		if (leftWidth > 0) {
@@ -181,6 +178,12 @@ void SlideAnimation::setFinishedCallback(FinishedCallback &&callback) {
 
 void SlideAnimation::setTopBarMask(const QPixmap &mask) {
 	_mask = mask;
+	_maskedFrame = mask.isNull()
+		? QImage()
+		: QImage(mask.size(), QImage::Format_ARGB32_Premultiplied);
+	if (!_maskedFrame.isNull()) {
+		_maskedFrame.setDevicePixelRatio(mask.devicePixelRatio());
+	}
 }
 
 void SlideAnimation::start() {

@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
+#include "ui/effects/animations.h"
 #include "ui/widgets/buttons.h"
 
 namespace Ui {
@@ -21,6 +22,7 @@ public:
 	}
 
 protected:
+	void onStateChanged(State was, StateChangeSource source) override;
 	void paintEvent(QPaintEvent *e) override;
 
 	QImage prepareRippleMask() const override;
@@ -29,6 +31,8 @@ protected:
 private:
 	const style::TwoIconButton &_st;
 
+	Animations::Simple _highlight;
+	QString _badgeText;
 	int _unreadCount = 0;
 
 };

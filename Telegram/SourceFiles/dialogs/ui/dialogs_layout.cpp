@@ -443,7 +443,15 @@ void PaintRow(
 	if (swipeTranslation) {
 		p.translate(-swipeTranslation, 0);
 	}
-	p.fillRect(geometry, bg);
+	if (context.active) {
+		auto sheen = QLinearGradient(geometry.topLeft(), geometry.bottomLeft());
+		sheen.setColorAt(0., anim::color(bg, QColor(Qt::white), 0.14));
+		sheen.setColorAt(0.52, bg->c);
+		sheen.setColorAt(1., anim::color(bg, QColor(Qt::black), 0.06));
+		p.fillRect(geometry, sheen);
+	} else {
+		p.fillRect(geometry, bg);
+	}
 	if (!(flags & Flag::TopicJumpRipple)) {
 		auto ripple = context.active
 			? st::dialogsRippleBgActive

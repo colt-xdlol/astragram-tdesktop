@@ -1308,7 +1308,8 @@ void Widget::startScrollUpButtonAnimation(bool shown) {
 		[=] { updateScrollUpPosition(); },
 		_scrollToTopIsShown ? 0. : 1.,
 		_scrollToTopIsShown ? 1. : 0.,
-		smallColumn ? 0 : st::historyToDownDuration);
+		smallColumn ? 0 : st::historyToDownDuration,
+		anim::easeOutCubic);
 }
 
 void Widget::updateScrollUpPosition() {

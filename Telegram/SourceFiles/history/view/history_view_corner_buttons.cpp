@@ -252,7 +252,8 @@ void CornerButtons::updateVisibility(Type type, bool shown) {
 			[=] { updatePositions(); },
 			shown ? 0. : 1.,
 			shown ? 1. : 0.,
-			st::historyToDownDuration);
+			st::historyToDownDuration,
+			anim::easeOutCubic);
 	}
 }
 
@@ -322,95 +323,38 @@ void CornerButtons::updateJumpDownVisibility(std::optional<int> counter) {
 }
 
 void CornerButtons::updatePositions() {
-	const auto checkVisibility = [](CornerButton &button) {
-		const auto shouldBeHidden = !button.shown
-			&& !button.animation.animating();
-		if (shouldBeHidden != button.widget->isHidden()) {
-			button.widget->setVisible(!shouldBeHidden);
+	auto shift = 0;
+	const auto position = [&](CornerButton &button, bool vertical) {
+		const auto widget = button.widget.data();
+		if (!button.shown && !button.animation.animating()) {
+			if (!widget->isHidden()) {
+				widget->hide();
+			}
+			return;
 		}
+
+		const auto progress = button.animation.value(button.shown ? 1. : 0.);
+		const auto margin = st::historyToDownPosition;
+		const auto right = vertical
+			? margin.x()
+			: anim::interpolate(-widget->width(), margin.x(), progress);
+		const auto offset = widget->height() + margin.y();
+		const auto top = _parent->height() - (vertical
+			? anim::interpolate(0, offset, progress)
+			: offset + shift);
+		widget->moveToRight(right, top);
+		if (widget->isHidden()) {
+			widget->show();
+		}
+		shift += anim::interpolate(
+			0,
+			widget->height() + st::historyUnreadThingsSkip,
+			progress);
 	};
-	const auto shown = [](CornerButton &button) {
-		return button.animation.value(button.shown ? 1. : 0.);
-	};
-
-	// All corner buttons is a child widgets of _scroll, not me.
-
-	const auto historyDownShown = shown(_down);
-	const auto unreadMentionsShown = shown(_mentions);
-	const auto unreadReactionsShown = shown(_reactions);
-	const auto unreadPollVotesShown = shown(_pollVotes);
-	const auto skip = st::historyUnreadThingsSkip;
-	{
-		const auto top = anim::interpolate(
-			0,
-			_down.widget->height() + st::historyToDownPosition.y(),
-			historyDownShown);
-		_down.widget->moveToRight(
-			st::historyToDownPosition.x(),
-			_parent->height() - top);
-	}
-	{
-		const auto right = anim::interpolate(
-			-_mentions.widget->width(),
-			st::historyToDownPosition.x(),
-			unreadMentionsShown);
-		const auto shift = anim::interpolate(
-			0,
-			_down.widget->height() + skip,
-			historyDownShown);
-		const auto top = _parent->height()
-			- _mentions.widget->height()
-			- st::historyToDownPosition.y()
-			- shift;
-		_mentions.widget->moveToRight(right, top);
-	}
-	{
-		const auto right = anim::interpolate(
-			-_reactions.widget->width(),
-			st::historyToDownPosition.x(),
-			unreadReactionsShown);
-		const auto shift = anim::interpolate(
-			0,
-			_down.widget->height() + skip,
-			historyDownShown
-		) + anim::interpolate(
-			0,
-			_mentions.widget->height() + skip,
-			unreadMentionsShown);
-		const auto top = _parent->height()
-			- _reactions.widget->height()
-			- st::historyToDownPosition.y()
-			- shift;
-		_reactions.widget->moveToRight(right, top);
-	}
-	{
-		const auto right = anim::interpolate(
-			-_pollVotes.widget->width(),
-			st::historyToDownPosition.x(),
-			unreadPollVotesShown);
-		const auto shift = anim::interpolate(
-			0,
-			_down.widget->height() + skip,
-			historyDownShown
-		) + anim::interpolate(
-			0,
-			_mentions.widget->height() + skip,
-			unreadMentionsShown
-		) + anim::interpolate(
-			0,
-			_reactions.widget->height() + skip,
-			unreadReactionsShown);
-		const auto top = _parent->height()
-			- _pollVotes.widget->height()
-			- st::historyToDownPosition.y()
-			- shift;
-		_pollVotes.widget->moveToRight(right, top);
-	}
-
-	checkVisibility(_down);
-	checkVisibility(_mentions);
-	checkVisibility(_reactions);
-	checkVisibility(_pollVotes);
+	position(_down, true);
+	position(_mentions, false);
+	position(_reactions, false);
+	position(_pollVotes, false);
 }
 
 void CornerButtons::finishAnimations() {

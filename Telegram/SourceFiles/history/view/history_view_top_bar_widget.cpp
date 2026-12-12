@@ -506,7 +506,12 @@ void TopBarWidget::paintEvent(QPaintEvent *e) {
 		: -st::topBarHeight;
 	const auto slidingTop = std::max(selectedButtonsTop, searchFieldTop);
 
-	p.fillRect(QRect(0, 0, width(), st::topBarHeight), st::topBarBg);
+	const auto bar = QRect(0, 0, width(), st::topBarHeight);
+	auto glass = QLinearGradient(bar.topLeft(), bar.bottomLeft());
+	glass.setColorAt(0., anim::color(st::topBarBg, QColor(Qt::white), 0.13));
+	glass.setColorAt(0.48, st::topBarBg->c);
+	glass.setColorAt(1., anim::color(st::topBarBg, st::windowActiveTextFg, 0.09));
+	p.fillRect(bar, glass);
 	if (slidingTop < 0) {
 		p.translate(0, slidingTop + st::topBarHeight);
 		paintTopBar(p);
@@ -1486,7 +1491,7 @@ bool TopBarWidget::toggleSearch(bool shown, anim::type animated) {
 			shown ? 0. : 1.,
 			shown ? 1. : 0.,
 			st::slideWrapDuration,
-			anim::easeOutCirc);
+			anim::easeOutCubic);
 	} else {
 		_searchShown.stop();
 		slideAnimationCallback();
@@ -1604,7 +1609,7 @@ void TopBarWidget::toggleSelectedControls(bool shown) {
 		shown ? 0. : 1.,
 		shown ? 1. : 0.,
 		st::slideWrapDuration,
-		anim::easeOutCirc);
+		anim::easeOutCubic);
 }
 
 void TopBarWidget::setGeometryWithNarrowRatio(

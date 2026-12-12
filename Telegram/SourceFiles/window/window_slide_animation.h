@@ -40,7 +40,7 @@ public:
 	void start();
 
 	static const anim::transition &transition() {
-		return anim::easeOutCirc;
+		return anim::easeOutCubic;
 	}
 
 private:
@@ -54,6 +54,7 @@ private:
 	mutable Ui::Animations::Simple _animation;
 	QPixmap _cacheUnder, _cacheOver;
 	QPixmap _mask;
+	mutable QImage _maskedFrame;
 
 	RepaintCallback _repaintCallback;
 	FinishedCallback _finishedCallback;
