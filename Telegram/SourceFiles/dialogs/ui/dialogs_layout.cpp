@@ -444,10 +444,11 @@ void PaintRow(
 		p.translate(-swipeTranslation, 0);
 	}
 	if (context.active) {
+		const auto activeColor = st::dialogsBgActive->c;
 		auto sheen = QLinearGradient(geometry.topLeft(), geometry.bottomLeft());
-		sheen.setColorAt(0., anim::color(bg, QColor(Qt::white), 0.14));
-		sheen.setColorAt(0.52, bg->c);
-		sheen.setColorAt(1., anim::color(bg, QColor(Qt::black), 0.06));
+		sheen.setColorAt(0., anim::color(activeColor, QColor(Qt::white), 0.14));
+		sheen.setColorAt(0.52, activeColor);
+		sheen.setColorAt(1., anim::color(activeColor, QColor(Qt::black), 0.06));
 		p.fillRect(geometry, sheen);
 	} else {
 		p.fillRect(geometry, bg);
